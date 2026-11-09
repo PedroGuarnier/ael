@@ -29,13 +29,17 @@ Para atualizar: troque os arquivos e faça commit. O `sw.js` usa "rede primeiro"
 - **Início** — tela inicial com a identidade A&L: saudação, contadores (hoje, a produzir, atrasados), avisos de prospecção, atalhos, próximo post, meta da semana por cliente, produção pendente e posts da semana.
 - **Agenda** — mês (calendário) ou **semana** (grade clientes × dias; toque numa célula para ver o dia ou criar post; setas ‹ › nos cards movem o post de dia).
 - **Hoje** — próximo post, **produção pendente** (posts dos próximos 7 dias sem foto, sem legenda ou sem aprovação), posts de hoje e da semana.
-- **Editor de post** — cliente, data/hora, formato, fotos, título, legenda com contador, **pilar, objetivo, responsável, link do arquivo**, status com o fluxo do modelo (Ideia → Roteiro → Em design → Aguardando aprovação → Aprovado → Agendado → Publicado), **checklist antes de agendar** e **métricas** depois de publicado (alcance, curtidas, comentários, salvamentos, compartilhamentos, cliques).
+- **Editor de post** — cliente, data/hora, formato, fotos e **vídeos** (o vídeo fica só no aparelho que o adicionou; a capa, gerada automaticamente, sincroniza e aparece em tudo; o preview toca o vídeo e o botão de compartilhar envia o arquivo para o Instagram), título, legenda com contador, **pilar, objetivo, responsável, link do arquivo**, status com o fluxo do modelo (Ideia → Roteiro → Em design → Aguardando aprovação → Aprovado → Agendado → Publicado), **checklist antes de agendar** e **métricas** depois de publicado (alcance, curtidas, comentários, salvamentos, compartilhamentos, cliques).
 - **Clientes › perfil** — grade do feed e três botões:
   - **Plano do mês** (modelo de cronograma): ficha do cliente, pilares com % do mês, datas e campanhas, foco por semana, **cronograma semanal base** com botão **Gerar posts do mês** (cria um post "Ideia" por linha em cada semana, só em dias futuros), fluxo de trabalho do mês, banco de ideias, checklist e erros comuns.
   - **Relatório** — por cliente ou geral, por mês: planejados, publicados, atrasados, entrega, meta, status, formatos, pilares (real vs meta), métricas somadas, top alcance, pilar que mais gerou salvamentos/contatos, sugestões para o próximo mês e as 4 perguntas de revisão. Botões: copiar texto (WhatsApp), compartilhar, salvar PDF.
   - **Radar** — IA (veja abaixo).
 - **Assistente** — perguntas em português sobre o cronograma ("o que tem essa semana?", "incompletos", "atrasados", "meta", "relatório", "tendências"…). Digite `ajuda`.
 - **Ajustes** — instalar, notificações, **avisos de produção**, **sincronização**, **chave da IA**, agenda do celular (.ics), nome do app, backup.
+
+## Avisos dentro do app
+
+Os avisos (post salvo, hora de postar, falta foto…) aparecem como pílulas na parte de baixo da tela, acima da barra, empilhando até três. Toque ou arraste para o lado para dispensar. No notebook ficam no canto superior direito.
 
 ## No notebook
 
