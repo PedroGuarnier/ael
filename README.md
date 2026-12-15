@@ -37,6 +37,10 @@ Para atualizar: troque os arquivos e faça commit. O `sw.js` usa "rede primeiro"
 - **Assistente** — perguntas em português sobre o cronograma ("o que tem essa semana?", "incompletos", "atrasados", "meta", "relatório", "tendências"…). Digite `ajuda`.
 - **Ajustes** — instalar, notificações, **avisos de produção**, **sincronização**, **chave da IA**, agenda do celular (.ics), nome do app, backup.
 
+## Visual
+
+Tema escuro no estilo "lousa de estúdio": canvas quase preto quente, texto e bordas em creme, bordô da marca só em traços e gradientes (botão principal com contorno em gradiente), pílulas vazadas, sem sombras, divisórias finas, títulos grandes em Inter Tight. As cores de cada cliente continuam como código visual. Funciona igual no celular e no notebook.
+
 ## Avisos dentro do app
 
 Os avisos (post salvo, hora de postar, falta foto…) aparecem como pílulas na parte de baixo da tela, acima da barra, empilhando até três. Toque ou arraste para o lado para dispensar. No notebook ficam no canto superior direito.
