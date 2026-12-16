@@ -770,6 +770,28 @@
   .profile .acts button{font-size:12px;padding:9px 6px;border-radius:100px;font-weight:500}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+  /* ---- pacote: ferramentas de legenda, datas, aprovação */
+  .dialog .box{max-height:84vh;overflow:auto}
+  .capTools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .capTools button{font-size:12px;font-weight:500;padding:7px 12px;border-radius:100px;border:1px solid var(--line2);color:var(--cream);background:transparent}
+  .capTools button.ai{border:1px solid transparent;background:linear-gradient(#141011,#141011) padding-box,var(--grad) border-box}
+  .capTools button:disabled{opacity:.5}
+  .day .dt{position:absolute;top:6px;left:7px;width:5px;height:5px;background:var(--accent2);transform:rotate(45deg)}
+  .day.sel .dt{background:var(--wine)}
+  .wk th .dt{display:inline-block;width:5px;height:5px;background:var(--accent2);transform:rotate(45deg);margin-left:4px;vertical-align:middle}
+  .datecard{display:flex;gap:10px;align-items:center;border:1px dashed var(--line2);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13px;line-height:1.3}
+  .datecard i{flex:0 0 auto;width:7px;height:7px;background:var(--accent2);transform:rotate(45deg)}
+  .datecard b{font-weight:600;display:block}.datecard small{color:var(--muted)}
+  .datecard button{margin-left:auto;flex:0 0 auto;font-size:12px;font-weight:500;padding:7px 12px;border-radius:100px;border:1px solid var(--line2);color:var(--cream)}
+  .wkd .dnames{font-size:11px;color:var(--accent2);margin:-4px 0 8px;font-weight:500}
+  .mdl{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;text-align:left}
+  .mdl b{display:block;font-size:13px;font-weight:600;margin-bottom:3px}
+  .mdl p{margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:400;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+  .mdl .r{display:flex;gap:6px}.mdl .r button{font-size:12px;font-weight:500;padding:6px 12px;border-radius:100px;border:1px solid var(--line2);color:var(--cream)}
+  .mdl .r button.x{border-color:rgba(255,107,107,.5);color:var(--danger)}
+  #editedBy{text-align:center;margin-top:12px}
+  textarea.input{font-weight:400}
+
 </style>
 </head>
 <body>
@@ -804,6 +826,7 @@
       <div class="wk" id="weekGrid"></div>
       <div class="hint" style="margin:8px 4px 0">Toque ou clique numa célula para ver o dia ou criar um post. Use ‹ › nos cards para mover de dia.</div>
       <div class="wkday" id="weekDays"></div>
+      <button class="btn ghost" id="weekCopy" style="margin-top:16px">Copiar esta semana para a próxima</button>
     </div>
   </section>
 
@@ -820,6 +843,7 @@
         <div class="section">Próximo post</div>
         <div class="hero" id="hero"></div>
         <div class="section">Meta da semana</div><div id="homeGoals"></div>
+        <div class="section">Datas chegando</div><div id="homeDates"></div>
       </div>
       <div>
         <div class="section">Produção pendente · próximos 7 dias</div><div id="prodList"></div>
@@ -1010,6 +1034,7 @@
     <label class="field">Legenda do post</label>
     <textarea class="input" id="fCaption" style="min-height:110px" placeholder="Escreva a legenda como vai no Instagram… #hashtags"></textarea>
     <div class="counter"><span id="capCount">0 / 2.200</span><span id="tagCount">0 hashtags</span></div>
+    <div class="capTools"><button type="button" id="capTags"># Hashtags do cliente</button><button type="button" id="capModels">Modelos</button><button type="button" class="ai" id="capAi">✨ Legenda com IA</button><button type="button" id="capUndo" class="hidden">↩ Desfazer</button></div>
     <div class="field-row">
       <div><label class="field">Pilar</label><select class="select" id="fPillar"></select></div>
       <div><label class="field">Objetivo</label><select class="select" id="fObjective"><option value="">—</option><option>Alcance</option><option>Engajamento</option><option>Salvamentos</option><option>Contato / vendas</option><option>Institucional</option></select></div>
@@ -1041,8 +1066,10 @@
     <div class="actions">
       <button class="btn" id="btnSave">Salvar</button>
       <button class="btn ok" id="btnPublish">Publicar agora no Instagram</button>
+      <button class="btn ghost" id="btnApproval">Enviar para aprovação do cliente</button>
       <div class="row" style="margin-top:8px"><button class="btn ghost" id="btnDup">Repetir 4 semanas</button><a class="btn ghost" id="btnGcal" target="_blank" rel="noopener">Google Agenda</a></div>
       <button class="btn danger" id="btnDelete">Excluir post</button>
+      <div class="hint" id="editedBy"></div>
     </div>
   </div>
 
@@ -1051,6 +1078,21 @@
     <div class="previewnote">Simulação — o visual real pode variar um pouco.</div>
     <button class="btn ok" id="btnPublish2" style="margin-top:12px">Publicar agora no Instagram</button>
   </div>
+</div>
+
+<!-- SHEET: aprovação -->
+<div class="sheet" id="apprSheet">
+  <div class="handle"></div>
+  <h3><span>Aprovação do cliente</span><button id="btnCloseAppr">Fechar</button></h3>
+  <p class="hint" style="margin-bottom:8px">Mande o post para o cliente aprovar pelo WhatsApp. A mensagem pode ser editada antes de enviar.</p>
+  <textarea class="input" id="apprMsg" style="min-height:200px"></textarea>
+  <div class="actions">
+    <a class="btn" id="apprWa" target="_blank" rel="noopener">Abrir WhatsApp com a mensagem</a>
+    <div class="row" style="margin-top:8px"><button class="btn ghost" id="apprCopy">Copiar mensagem</button><button class="btn ghost" id="apprShare">Enviar mídia</button></div>
+    <button class="btn ghost" id="apprSent">Marcar: aguardando aprovação</button>
+    <button class="btn ok" id="apprOk">✓ Cliente aprovou</button>
+  </div>
+  <div class="hint" id="apprHint"></div>
 </div>
 
 <!-- SHEET: publicar -->
@@ -1097,6 +1139,8 @@
     <div><label class="field">Responsável arte/vídeo</label><input class="input" id="cliOwnerArt" placeholder="Nome"></div>
   </div>
   <label class="field">Prazo de aprovação do cliente (dias antes do post)</label><input class="input" type="number" id="cliApproval" min="0" max="30" placeholder="4">
+  <label class="field">WhatsApp do cliente (para aprovação)</label><input class="input" id="cliPhone" placeholder="21 99999-0000" inputmode="tel">
+  <label class="field">Hashtags padrão</label><textarea class="input" id="cliTags" placeholder="#pizzaria #recreio #deliveryrj"></textarea>
   <div class="actions">
     <button class="btn" id="cliSave">Salvar cliente</button>
     <button class="btn danger" id="cliDelete">Remover cliente</button>
@@ -1211,7 +1255,7 @@ const DEFAULT_TEMPLATE=[{dow:1,time:'12:00',type:'Carrossel',pillar:'Educativo',
 if(!brands){ const old=load('al_brands_v1',null); brands=old?old.map(b=>Object.assign({handle:'',segment:'',bio:'',pillars:[],goal:3},b)):JSON.parse(JSON.stringify(DEFAULT_BRANDS)); }
 if(!posts){ const old=load('al_posts_v1',[]); posts=old.map(p=>Object.assign({caption:'',photos:[],status:p.done?'postado':'ideia'},p)); }
 function normPost(p){ if(!p.status)p.status=p.done?'postado':'ideia'; if(p.status==='rascunho')p.status='ideia'; if(!SLABEL[p.status])p.status='ideia'; if(!p.photos)p.photos=[]; if(p.caption==null)p.caption=''; if(!p.check)p.check=[]; if(!p.metrics)p.metrics={}; ['pillar','objective','owner','link','notes','title'].forEach(k=>{if(p[k]==null)p[k]='';}); return p; }
-function normBrand(b){ if(!b.pillars)b.pillars=[]; if(!b.pillarPct)b.pillarPct={}; if(!b.template)b.template=null; if(!b.ideas)b.ideas=[]; if(!b.months)b.months={}; ['audience','tone','objective','ownerText','ownerArt','aiProfile'].forEach(k=>{if(b[k]==null)b[k]='';}); if(b.approvalDays==null)b.approvalDays=4; return b; }
+function normBrand(b){ if(!b.pillars)b.pillars=[]; if(!b.pillarPct)b.pillarPct={}; if(!b.template)b.template=null; if(!b.ideas)b.ideas=[]; if(!b.months)b.months={}; ['audience','tone','objective','ownerText','ownerArt','aiProfile','hashtags','phone'].forEach(k=>{if(b[k]==null)b[k]='';});if(!Array.isArray(b.captions))b.captions=b.captions?Object.values(b.captions):[]; if(b.approvalDays==null)b.approvalDays=4; return b; }
 const LEAD_STATUS=[['novo','Novo'],['contatado','Contatado'],['visita','Visita marcada'],['proposta','Proposta enviada'],['fechado','Fechado'],['perdido','Perdido']];const LLABEL=Object.fromEntries(LEAD_STATUS);
 function normLead(l){['name','segment','area','address','instagram','site','phone','signals','pitch','source','notes','next','nextDate'].forEach(k=>{if(l[k]==null)l[k]='';});if(!LLABEL[l.status])l.status='novo';if(!['alta','media','baixa'].includes(l.priority))l.priority='media';if(!l.createdAt)l.createdAt=Date.now();return l;}
 posts.forEach(normPost);brands.forEach(normBrand);leads.forEach(normLead);
@@ -1282,7 +1326,7 @@ function renderCalendar(){
     el.className='day'+(d.getMonth()!==cur.getMonth()?' other':'')+(key===ymd(today)?' today':'')+(key===selected?' sel':'')+(dp.length&&dp.every(p=>p.status==='postado')?' done-all':'');
     const uniq=[...new Set(dp.map(p=>p.brandId))].slice(0,4);
     const th=dp.map(cover).find(Boolean);
-    el.innerHTML=`<span class="num">${d.getDate()}</span>`+(th?`<img class="thumb" src="${th}" alt="">`:'')+`<span class="dots">${uniq.map(id=>`<i style="background:${brandOf(id).color}"></i>`).join('')}</span>`;
+    el.innerHTML=(datesFor(key).length?'<i class="dt"></i>':'')+`<span class="num">${d.getDate()}</span>`+(th?`<img class="thumb" src="${th}" alt="">`:'')+`<span class="dots">${uniq.map(id=>`<i style="background:${brandOf(id).color}"></i>`).join('')}</span>`;
     el.onclick=()=>{selected=key;if(d.getMonth()!==cur.getMonth())cur=new Date(d.getFullYear(),d.getMonth(),1);renderCalendar();renderDay();};
     g.appendChild(el);
   }
@@ -1296,7 +1340,7 @@ function postCard(p,showDate,movable){
     <div class="meta"><span class="time">${esc(p.time)}${showDate?` <small>${fmtShort(p.date)}</small>`:''}</span><span class="badge ${p.status}">${SLABEL[p.status]||p.status}</span><span>${esc(p.type)}</span>${late?'<span style="color:var(--danger)">atrasado</span>':''}${miss.length?`<span style="color:var(--warn)">${miss.join(' · ')}</span>`:''}</div></div>
     ${movable?'<div class="mv"><button data-d="-1" aria-label="Dia anterior">‹</button><button data-d="1" aria-label="Dia seguinte">›</button></div>':''}
     <button class="check" aria-label="Marcar como postado">✓</button>`;
-  el.querySelector('.check').onclick=e=>{e.stopPropagation();p.status=p.status==='postado'?'pronto':'postado';const was=p.status==='postado';e.currentTarget.classList.add('pop');setTimeout(()=>{persist();renderAll();if(was)toast('Postado! 🎉',p.title||b.name,b.color,1600);},was?260:0);};
+  el.querySelector('.check').onclick=e=>{e.stopPropagation();p.status=p.status==='postado'?'pronto':'postado';const was=p.status==='postado';if(AUTH.user){p.by=AUTH.name();p.editedAt=Date.now();}e.currentTarget.classList.add('pop');setTimeout(()=>{persist();renderAll();if(was)toast('Postado! 🎉',p.title||b.name,b.color,1600);},was?260:0);};
   el.querySelector('.body').onclick=()=>openSheet(p.id);el.querySelector('.pic').onclick=()=>openSheet(p.id);
   if(movable)el.querySelectorAll('.mv button').forEach(x=>x.onclick=e=>{e.stopPropagation();p.date=ymd(addDays(fromYmd(p.date),Number(x.dataset.d)));p.notifR=p.notifT=p.notifP=p.notifA=false;persist();renderAll();toast('Movido para '+fmtDateLong(p.date),'',b.color,1200);});
   return el;
@@ -1308,6 +1352,7 @@ function renderDay(){
   const dp=posts.filter(p=>p.date===selected&&visible(p)).sort(sortPosts);
   $('#dayTitle').textContent=fmtDateLong(selected);$('#dayCount').textContent=dp.length?dp.length+(dp.length>1?' posts':' post'):'';
   if(!dp.length)list.innerHTML='<div class="empty">Nenhum post planejado neste dia.</div>';
+  datesFor(selected).slice().reverse().forEach(dt=>list.prepend(dateCard(dt,selected)));
   dp.forEach(p=>list.appendChild(postCard(p,false)));
 }
 $('#btnAddDay').onclick=()=>openSheet(null);
@@ -1331,6 +1376,8 @@ function renderHome(){
   const nextLeads=leads.filter(l=>l.nextDate&&l.nextDate<=lim&&!['fechado','perdido'].includes(l.status)).sort((x,y)=>x.nextDate.localeCompare(y.nextDate));
   if(nextLeads.length)due.push(`<div class="duecard"><b>Prospecção · próximos passos</b>${nextLeads.slice(0,4).map(l=>`${fmtShort(l.nextDate)} · <b style="display:inline;font-family:inherit;font-size:inherit">${esc(l.name)}</b>${l.next?' — '+esc(l.next):''}`).join('<br>')}<br><button class="btn ghost" style="margin-top:8px" data-go="leads">Ver leads</button></div>`);
   $('#homeDue').innerHTML=due.join('');
+  const hd=$('#homeDates');hd.innerHTML='';const up=[];for(let i=0;i<=35&&up.length<5;i++){const k=ymd(addDays(today,i));datesFor(k).forEach(dt=>{if(up.length<5)up.push([k,dt]);});}
+  up.forEach(([k,dt])=>{const el=dateCard(dt,k,true);hd.appendChild(el);});if(!up.length)hd.innerHTML='<div class="empty">Sem datas nos próximos dias.</div>';
   document.querySelectorAll('#view-home [data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g==='newpost')openSheet(null);else if(g==='week'){cfg.calMode='week';persist();showView('cal');}else if(g==='report')openReport(null);else if(g==='leads')goLeads();});
 }
 function renderHoje(){
@@ -1394,12 +1441,13 @@ function openSheet(id,prefill){
   renderPillarSel(p?p.pillar:prefill.pillar||'');ownersList();
   $('#fRemind').value=String(p?p.remind:cfg.defRemind);$('#fStatus').value=p?p.status:prefill.status||'ideia';
   const m=p?p.metrics:{};$('#mReach').value=m.reach??'';$('#mLikes').value=m.likes??'';$('#mComments').value=m.comments??'';$('#mSaves').value=m.saves??'';$('#mShares').value=m.shares??'';$('#mClicks').value=m.clicks??'';$('#mObs').value=m.obs||'';
+  $('#editedBy').textContent=p&&p.by?'Última edição: '+p.by+(p.editedAt?' · '+new Date(p.editedAt).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''):'';capPrev=null;$('#capUndo').classList.add('hidden');
   $('#btnDelete').classList.toggle('hidden',!p);$('#btnDup').classList.toggle('hidden',!!p);$('#btnGcal').classList.toggle('hidden',!p);if(p)$('#btnGcal').href=gcalLink(p);
   renderBrandSeg();renderTypeSeg();renderPhotos();updCounters();renderCheck();renderMetricsBox();switchTab('edit');
   $('#overlay').classList.add('open');$('#sheet').classList.add('open');$('#sheet').scrollTop=0;
 }
 function closeSheets(){$('#overlay').classList.remove('open');document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));}
-$('#overlay').onclick=closeSheets;$('#btnCloseSheet').onclick=closeSheets;$('#btnClosePub').onclick=closeSheets;$('#btnCloseCli').onclick=closeSheets;$('#btnClosePlan').onclick=closeSheets;$('#btnCloseRep').onclick=closeSheets;$('#btnCloseRadar').onclick=closeSheets;$('#btnCloseUser').onclick=closeSheets;$('#btnCloseNotes').onclick=closeSheets;$('#btnClosePw').onclick=closeSheets;
+$('#overlay').onclick=closeSheets;$('#btnCloseSheet').onclick=closeSheets;$('#btnClosePub').onclick=closeSheets;$('#btnCloseCli').onclick=closeSheets;$('#btnCloseAppr').onclick=closeSheets;$('#btnClosePlan').onclick=closeSheets;$('#btnCloseRep').onclick=closeSheets;$('#btnCloseRadar').onclick=closeSheets;$('#btnCloseUser').onclick=closeSheets;$('#btnCloseNotes').onclick=closeSheets;$('#btnClosePw').onclick=closeSheets;
 function openOnly(id){document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));$('#overlay').classList.add('open');const s=$(id);s.classList.add('open');s.scrollTop=0;}
 document.querySelectorAll('.tabs2 button').forEach(b=>b.onclick=()=>switchTab(b.dataset.t));
 function switchTab(t){document.querySelectorAll('.tabs2 button').forEach(b=>b.classList.toggle('active',b.dataset.t===t));$('#tabEdit').classList.toggle('hidden',t!=='edit');$('#tabPreview').classList.toggle('hidden',t!=='preview');if(t==='preview')renderPreview();}
@@ -1414,6 +1462,7 @@ async function cleanupPhotos(old,now){for(const k of old){if(!now.includes(k)&&!
 function saveForm(silent){const f=readForm();if(!f)return null;let p;
   if(editingId){p=posts.find(x=>x.id===editingId);const old=[...p.photos];const changed=p.date!==f.date||p.time!==f.time||p.remind!==f.remind;Object.assign(p,f);if(changed){p.notifR=false;p.notifT=false;p.notifP=false;p.notifA=false;}cleanupPhotos(old,p.photos);}
   else{p=Object.assign({id:uid(),notifR:false,notifT:false},f);posts.push(p);editingId=p.id;}
+  p.by=AUTH.user?AUTH.name():(p.by||'');p.editedAt=Date.now();
   selected=f.date;cur=new Date(fromYmd(f.date).getFullYear(),fromYmd(f.date).getMonth(),1);persist();renderAll();
   const nChk=f.check.filter(Boolean).length;
   if(!silent){if((f.status==='pronto'||f.status==='postado')&&nChk<CHECKLIST.length)toast('Post salvo · checklist '+nChk+'/'+CHECKLIST.length,'Confira os itens antes de agendar',brandOf(f.brandId).color,2600);else toast('Post salvo','',brandOf(f.brandId).color,1300);}
@@ -1503,7 +1552,7 @@ function renderClients(){
 function openClient(id){cliEditId=id;const b=id?brands.find(x=>x.id===id):null;cliLogoTmp=undefined;
   $('#cliTitle').textContent=b?'Editar cliente':'Novo cliente';$('#cliName').value=b?b.name:'';$('#cliHandle').value=b?b.handle:'';$('#cliColor').value=b?b.color:'#'+Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0');
   $('#cliSeg').value=b?b.segment||'':'';$('#cliBio').value=b?b.bio||'':'';$('#cliPillars').value=b?(b.pillars||[]).join(', '):'';$('#cliGoal').value=b?(b.goal??3):3;$('#cliDelete').classList.toggle('hidden',!b);
-  $('#cliAudience').value=b?b.audience:'';$('#cliTone').value=b?b.tone:'';$('#cliObjective').value=b?b.objective:'';$('#cliOwnerText').value=b?b.ownerText:'';$('#cliOwnerArt').value=b?b.ownerArt:'';$('#cliApproval').value=b?(b.approvalDays??4):4;
+  $('#cliAudience').value=b?b.audience:'';$('#cliTone').value=b?b.tone:'';$('#cliObjective').value=b?b.objective:'';$('#cliOwnerText').value=b?b.ownerText:'';$('#cliOwnerArt').value=b?b.ownerArt:'';$('#cliApproval').value=b?(b.approvalDays??4):4;$('#cliPhone').value=b?b.phone:'';$('#cliTags').value=b?b.hashtags:'';
   renderCliAvatar();$('#overlay').classList.add('open');$('#cliSheet').classList.add('open');$('#cliSheet').scrollTop=0;}
 function renderCliAvatar(){const name=$('#cliName').value||'?';const l=cliLogoTmp===undefined?(cliEditId?IMG['logo:'+cliEditId]:null):cliLogoTmp;const a=$('#cliAvatar');a.style.setProperty('--c',$('#cliColor').value);a.innerHTML=l?`<img src="${l}" alt="">`:esc(initials(name));}
 $('#cliName').oninput=renderCliAvatar;$('#cliColor').oninput=renderCliAvatar;
@@ -1511,7 +1560,7 @@ $('#logoFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{cli
 $('#cliRmLogo').onclick=()=>{cliLogoTmp=null;renderCliAvatar();};
 $('#cliSave').onclick=async()=>{const name=$('#cliName').value.trim();if(!name){toast('Dê um nome ao cliente','',null,1400);return;}
   const data={name,handle:$('#cliHandle').value.trim().replace(/^@/,''),color:$('#cliColor').value,segment:$('#cliSeg').value.trim(),bio:$('#cliBio').value.trim(),pillars:$('#cliPillars').value.split(',').map(s=>s.trim()).filter(Boolean),goal:Number($('#cliGoal').value)||0,
-    audience:$('#cliAudience').value.trim(),tone:$('#cliTone').value.trim(),objective:$('#cliObjective').value,ownerText:$('#cliOwnerText').value.trim(),ownerArt:$('#cliOwnerArt').value.trim(),approvalDays:Math.max(0,Number($('#cliApproval').value)||0)};
+    audience:$('#cliAudience').value.trim(),tone:$('#cliTone').value.trim(),objective:$('#cliObjective').value,ownerText:$('#cliOwnerText').value.trim(),ownerArt:$('#cliOwnerArt').value.trim(),approvalDays:Math.max(0,Number($('#cliApproval').value)||0),phone:$('#cliPhone').value.trim(),hashtags:$('#cliTags').value.trim()};
   let id=cliEditId;if(id){Object.assign(brands.find(x=>x.id===id),data);}else{id=uid();brands.push(normBrand(Object.assign({id},data)));}
   if(cliLogoTmp)await idb.put('logo:'+id,cliLogoTmp);else if(cliLogoTmp===null)await idb.del('logo:'+id);
   persist();closeSheets();renderAll();toast('Cliente salvo','',data.color,1300);};
@@ -1688,14 +1737,85 @@ $('#importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=ne
   confirmBox('Substituir todos os dados pelo backup?',async()=>{brands=d.brands.map(normBrand);posts=d.posts.map(normPost);cfg=Object.assign(cfg,d.cfg||{});for(const k in (d.imgs||{}))await idb.put(k,d.imgs[k]);persist();renderAll();toast('Backup restaurado','',null,1500);});}catch{toast('Arquivo inválido','',null,1800);}};rd.readAsText(f);e.target.value='';};
 $('#btnClearDone').onclick=()=>{const k=ymd(addDays(today,-60));const arr=posts.filter(p=>p.status==='postado'&&p.date<k);if(!arr.length){toast('Nada para apagar','',null,1200);return;}confirmBox(`Apagar ${arr.length} posts antigos (e suas fotos)?`,async()=>{for(const p of arr)await cleanupPhotos(p.photos,[]);posts=posts.filter(p=>!arr.includes(p));persist();renderAll();});};
 
+// ============================================================ DATAS COMEMORATIVAS
+// [mês-dia, nome, palavras do nicho que combinam]
+const FIXED_DATES=[['01-01','Ano Novo'],['01-20','São Sebastião (feriado no Rio)'],['01-30','Dia da Saudade'],['03-01','Aniversário do Rio de Janeiro'],['03-08','Dia Internacional da Mulher'],['03-15','Dia do Consumidor',['loja','pizza','restaurante','estetic','pet']],['03-20','Dia Internacional da Felicidade',['bem-estar','psico','saude']],['04-07','Dia Mundial da Saúde',['saude','clinic','bem-estar','psico','nutri','academia']],['04-13','Dia do Beijo'],['04-21','Tiradentes'],['04-22','Dia da Terra'],['04-23','São Jorge (feriado no Rio)'],['05-01','Dia do Trabalho'],['05-24','Dia Nacional do Café',['cafe','padaria','confeit']],['05-28','Dia do Hambúrguer',['hamburg','lanch','restaurante']],['06-05','Dia do Meio Ambiente'],['06-12','Dia dos Namorados',['restaurante','pizza','estetic','loja','presente','flor']],['06-21','Dia Internacional do Yoga',['yoga','bem-estar','pilates']],['06-24','São João'],['07-07','Dia Mundial do Chocolate',['confeit','doce','cafe']],['07-10','Dia da Pizza',['pizza']],['07-20','Dia do Amigo'],['07-26','Dia dos Avós'],['08-11','Dia do Estudante / do Advogado',['escola','curso','advoc']],['08-15','Dia dos Solteiros'],['08-27','Dia do Psicólogo / do Corretor de Imóveis',['psico','terap','imobili']],['08-31','Dia do Nutricionista',['nutri']],['09-01','Dia do Profissional de Educação Física · início do Setembro Amarelo',['academia','fitness','pilates','psico','saude']],['09-07','Independência do Brasil'],['09-09','Dia do Veterinário',['pet','veterin']],['09-10','Dia Mundial de Prevenção ao Suicídio (Setembro Amarelo)',['psico','saude','bem-estar']],['09-15','Dia do Cliente'],['09-21','Dia da Árvore'],['09-22','Dia do Contador',['contab']],['09-23','Dia do Sorvete',['sorvet','acai','doce']],['10-01','Dia Internacional do Café · início do Outubro Rosa',['cafe','saude','clinic','estetic']],['10-04','Dia Mundial dos Animais',['pet','veterin']],['10-10','Dia Mundial da Saúde Mental',['psico','terap','bem-estar','saude']],['10-12','Dia das Crianças'],['10-15','Dia do Professor',['escola','curso']],['10-16','Dia Mundial da Alimentação',['nutri','restaurante','pizza']],['10-18','Dia do Médico',['clinic','medic','saude']],['10-25','Dia do Dentista',['dentist','odonto']],['10-31','Halloween'],['11-01','Início do Novembro Azul',['saude','clinic']],['11-02','Finados'],['11-03','Dia do Cabeleireiro',['cabele','salao','beleza','estetic']],['11-15','Proclamação da República'],['11-20','Dia da Consciência Negra'],['12-24','Véspera de Natal'],['12-25','Natal'],['12-31','Réveillon']];
+function easterOf(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);return new Date(y,Math.floor((h+l-7*m+114)/31)-1,((h+l-7*m+114)%31)+1);}
+function nthDow(y,m,dow,n){const d=new Date(y,m,1);return new Date(y,m,1+((dow-d.getDay()+7)%7)+7*(n-1));}
+const DATES_Y={};
+function datesFor(key){const y=Number(key.slice(0,4));if(!DATES_Y[y]){const m={};const add=(d,name,tags)=>{const k=typeof d==='string'?y+'-'+d:ymd(d);(m[k]=m[k]||[]).push({name,tags:tags||[]});};
+    FIXED_DATES.forEach(([d,n,t])=>add(d,n,t));const e=easterOf(y);
+    add(addDays(e,-47),'Carnaval');add(addDays(e,-2),'Sexta-feira Santa');add(e,'Páscoa',['confeit','doce','cafe','restaurante']);add(addDays(e,60),'Corpus Christi');
+    add(nthDow(y,4,0,2),'Dia das Mães',['estetic','beleza','flor','loja','restaurante','presente']);add(nthDow(y,7,0,2),'Dia dos Pais',['loja','restaurante','barbear','presente']);
+    const bf=addDays(nthDow(y,10,4,4),1);add(bf,'Black Friday',['loja','estetic','pizza','restaurante','academia','curso']);add(addDays(bf,3),'Cyber Monday',['loja','curso']);DATES_Y[y]=m;}
+  return DATES_Y[y][key]||[];}
+function dateMatch(dt){if(!dt.tags||!dt.tags.length)return [];return brands.filter(b=>{const t=norm([b.segment,b.name,(b.pillars||[]).join(' ')].join(' '));return dt.tags.some(x=>t.includes(x));});}
+function dateCard(dt,key,showDate){const m=dateMatch(dt);const el=document.createElement('div');el.className='datecard';
+  el.innerHTML=`<i></i><div><b>${esc(dt.name)}</b><small>${showDate?esc(fmtDateLong(key)):'data comemorativa'}${m.length?' · combina com '+esc(m.map(b=>b.name).join(', ')):''}</small></div><button>Criar post</button>`;
+  el.querySelector('button').onclick=e=>{e.stopPropagation();openSheet(null,{date:key,title:dt.name,brandId:m.length?m[0].id:undefined});};
+  if(showDate)el.onclick=()=>{selected=key;cur=new Date(fromYmd(key).getFullYear(),fromYmd(key).getMonth(),1);cfg.calMode='month';showView('cal');};
+  return el;}
+
+// ============================================================ LEGENDA: hashtags, modelos e IA
+let capPrev=null;
+function setCaption(v){capPrev=$('#fCaption').value;$('#fCaption').value=v;updCounters();$('#capUndo').classList.remove('hidden');}
+$('#capUndo').onclick=()=>{if(capPrev==null)return;$('#fCaption').value=capPrev;capPrev=null;updCounters();$('#capUndo').classList.add('hidden');};
+$('#capTags').onclick=()=>{const b=brands.find(x=>x.id===fBrand);if(!b)return;if(!b.hashtags.trim()){openModels();toast('Cadastre as hashtags do cliente','Elas ficam salvas para os próximos posts',b.color,2600);return;}
+  const cur0=$('#fCaption').value;const have=new Set((cur0.match(/#[\p{L}\p{N}_]+/gu)||[]).map(x=>x.toLowerCase()));const add=(b.hashtags.match(/#[\p{L}\p{N}_]+/gu)||[]).filter(x=>!have.has(x.toLowerCase()));
+  if(!add.length){toast('As hashtags já estão na legenda','',b.color,1500);return;}setCaption(cur0.replace(/\s+$/,'')+(cur0.trim()?'\n\n':'')+add.join(' '));toast(add.length+' hashtags inseridas','',b.color,1400);};
+$('#capModels').onclick=()=>openModels();
+function openModels(){const b=brands.find(x=>x.id===fBrand);if(!b){toast('Escolha um cliente','',null,1400);return;}
+  const d=document.createElement('div');d.className='dialog';const render=()=>{d.innerHTML=`<div class="box"><p style="font-size:20px;font-weight:600;margin-bottom:4px">Hashtags e modelos</p><div class="hint" style="margin:0 0 10px">${esc(b.name)} · ficam salvos no cliente e sincronizam</div>
+      <label class="field" style="margin-top:0">Hashtags padrão</label><textarea class="input" id="mdTags" placeholder="#pizzaria #recreio #deliveryrj">${esc(b.hashtags)}</textarea>
+      <label class="field">Legendas-modelo</label>
+      ${b.captions.length?b.captions.map((m,i)=>`<div class="mdl"><b>${esc(m.name)}</b><p>${esc(m.text)}</p><div class="r"><button data-use="${i}">Usar</button><button class="x" data-del="${i}">Excluir</button></div></div>`).join(''):'<div class="empty" style="padding:14px;font-size:13px">Nenhum modelo ainda. Escreva uma legenda no post e salve como modelo.</div>'}
+      <input class="input" id="mdName" placeholder="Nome do modelo (ex.: Promoção, Depoimento)" style="margin-top:8px">
+      <button class="btn ghost" id="mdSave" style="margin-top:8px">Salvar legenda atual como modelo</button>
+      <button class="btn" id="mdClose">Pronto</button></div>`;
+    d.querySelector('#mdTags').onchange=e=>{b.hashtags=e.target.value.trim();persist();};
+    d.querySelectorAll('[data-use]').forEach(x=>x.onclick=()=>{setCaption(b.captions[Number(x.dataset.use)].text);d.remove();toast('Modelo aplicado','Ajuste o texto para este post',b.color,1600);});
+    d.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{b.captions.splice(Number(x.dataset.del),1);persist();render();});
+    d.querySelector('#mdSave').onclick=()=>{const t=$('#fCaption').value.trim();if(!t){toast('A legenda do post está vazia','',null,1500);return;}b.hashtags=d.querySelector('#mdTags').value.trim();const n=d.querySelector('#mdName').value.trim()||$('#fTitle').value.trim()||t.split('\n')[0].slice(0,40);b.captions.unshift({name:n,text:t});persist();render();toast('Modelo salvo','',b.color,1300);};
+    d.querySelector('#mdClose').onclick=()=>{b.hashtags=d.querySelector('#mdTags').value.trim();persist();d.remove();};};
+  render();document.body.appendChild(d);}
+$('#capAi').onclick=async()=>{const btn=$('#capAi');if(btn.disabled)return;if(!AI.key()){toast('Cadastre a chave da IA em Ajustes','Radar de conteúdo › Chave da API',null,2600);return;}const b=brands.find(x=>x.id===fBrand);if(!b)return;
+  const cur0=$('#fCaption').value.trim();const title=$('#fTitle').value.trim();if(!cur0&&!title&&!$('#fNotes').value.trim()){toast('Dê um título ou uma ideia ao post','A IA precisa saber do que se trata',null,2600);return;}
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span>Escrevendo…';
+  try{const text=await AI.call({system:'Você é redatora de social media de uma agência no Rio de Janeiro. Escreve legendas de Instagram em português do Brasil, naturais, sem clichês de marketing e sem inventar fatos, preços ou promoções que não foram informados. Responda APENAS com a legenda final pronta para colar: sem comentários, sem aspas, sem título.',
+      messages:[{role:'user',content:`CLIENTE: ${b.name}${b.handle?' (@'+b.handle+')':''}\nNicho: ${b.segment||'—'}\nPúblico: ${b.audience||'—'}\nTom de voz: ${b.tone||'—'}\n${b.aiProfile?'Perfil estudado: '+b.aiProfile.slice(0,900)+'\n':''}Hashtags padrão do cliente: ${b.hashtags||'(nenhuma; sugira de 5 a 8 relevantes e locais)'}\n\nPOST\nFormato: ${fType}\nData: ${$('#fDate').value}\nPilar: ${$('#fPillar').value||'—'}\nObjetivo: ${$('#fObjective').value||'—'}\nTítulo/tema: ${title||'—'}\nObservações: ${$('#fNotes').value.trim()||'—'}\n\n${cur0?'LEGENDA ATUAL (melhore mantendo a ideia e as informações):\n'+cur0:'Escreva a legenda do zero.'}\n\nREGRAS: gancho forte na primeira linha; corpo curto com quebras de linha; uma chamada para ação clara ligada ao objetivo; emojis com moderação; termine com as hashtags (use as do cliente quando houver). ${fType==='Stories'?'É Stories: no máximo 3 linhas curtas, sem hashtags.':'Até cerca de 900 caracteres.'}`}],maxTokens:3000});
+    const out=text.trim().replace(/^```[a-z]*\n?|```$/g,'').trim();if(!out)throw new Error('A IA não devolveu texto.');setCaption(out);toast(cur0?'Legenda melhorada':'Legenda criada','Revise antes de publicar · dá para desfazer',b.color,2600);}
+  catch(e){toast('A IA não respondeu',e.message,null,4000);}
+  btn.disabled=false;btn.textContent='✨ Legenda com IA';};
+
+// ============================================================ APROVAÇÃO DO CLIENTE
+let apprPost=null;
+function openApproval(){const p=saveForm(true);if(!p)return;apprPost=p;const b=brandOf(p.brandId);const lim=fromYmd(p.date)>addDays(today,1)?addDays(fromYmd(p.date),-1):addDays(today,1);
+  $('#apprMsg').value=`Olá! 👋 Segue o post de ${b.name} para aprovação:\n\n📅 ${fmtDateLong(p.date)} às ${p.time} · ${p.type}${p.title?'\n📌 '+p.title:''}\n\n${p.caption.trim()?'Legenda:\n'+p.caption.trim():'(legenda em produção)'}\n\nPode aprovar ou mandar os ajustes até ${fmtShort(ymd(lim))}? Obrigada! 💛`;
+  const hasMedia=p.photos.some(k=>isVideo(k)?VID[k]:IMG[k]);$('#apprShare').classList.toggle('hidden',!(navigator.share&&hasMedia));
+  $('#apprHint').textContent=(b.phone?'WhatsApp do cliente: '+b.phone+'. ':'Sem WhatsApp cadastrado: o botão abre o WhatsApp para você escolher a conversa (cadastre em Clientes › Editar). ')+(hasMedia?'Envie a mídia primeiro e depois a mensagem.':'');
+  setApprLink();openOnly('#apprSheet');}
+function setApprLink(){if(!apprPost)return;const b=brandOf(apprPost.brandId);const d=String(b.phone||'').replace(/\D/g,'');const num=d.length>=10?(d.startsWith('55')?d:'55'+d):'';$('#apprWa').href='https://wa.me/'+num+'?text='+encodeURIComponent($('#apprMsg').value);}
+$('#apprMsg').oninput=setApprLink;
+$('#btnApproval').onclick=openApproval;
+$('#apprCopy').onclick=()=>copyText($('#apprMsg').value,'Mensagem copiada');
+$('#apprShare').onclick=async()=>{try{const files=(await Promise.all(apprPost.photos.map(async(k,i)=>{if(isVideo(k)){if(!VID[k])return null;const bl=VID[k];return new File([bl],`video-${i+1}.${(bl.type||'video/mp4').split('/')[1]||'mp4'}`,{type:bl.type||'video/mp4'});}if(!IMG[k])return null;const r=await fetch(IMG[k]);return new File([await r.blob()],`post-${i+1}.jpg`,{type:'image/jpeg'});}))).filter(Boolean);
+  if(!files.length)return;if(navigator.canShare&&!navigator.canShare({files})){toast('Este navegador não compartilha arquivos','',null,2200);return;}await navigator.share({files,title:apprPost.title||'Post para aprovação'});}catch(e){if(e&&e.name!=='AbortError')toast('Não foi possível compartilhar','',null,2000);}};
+function apprSet(st,msg){if(!apprPost)return;apprPost.status=st;if(st==='aprovado'&&Array.isArray(apprPost.check))apprPost.check[6]=true;if(AUTH.user){apprPost.by=AUTH.name();apprPost.editedAt=Date.now();}persist();closeSheets();renderAll();toast(msg,apprPost.title||brandOf(apprPost.brandId).name,brandOf(apprPost.brandId).color,1800);}
+$('#apprSent').onclick=()=>apprSet('aprovacao','Aguardando aprovação');
+$('#apprOk').onclick=()=>apprSet('aprovado','Aprovado pelo cliente ✓');
+
 // ============================================================ SEMANA
+$('#weekCopy').onclick=()=>{const ws=weekStartOf(selected);const a=ymd(ws),z=ymd(addDays(ws,6));const src=posts.filter(p=>p.date>=a&&p.date<=z&&visible(p));if(!src.length){toast('Nenhum post nesta semana','',null,1500);return;}
+  confirmBox(`Copiar ${src.length} post${src.length>1?'s':''} para a semana seguinte? Entram como "Ideia", com título, pilar e horário, sem fotos nem legenda.`,()=>{let n=0;src.forEach(p=>{const nd=ymd(addDays(fromYmd(p.date),7));if(posts.some(x=>x.brandId===p.brandId&&x.date===nd&&x.type===p.type&&x.time===p.time))return;
+    posts.push(normPost({id:uid(),brandId:p.brandId,date:nd,time:p.time,type:p.type,title:p.title,caption:'',notes:p.notes,remind:p.remind,status:'ideia',photos:[],pillar:p.pillar,objective:p.objective,owner:p.owner,link:'',check:[],metrics:{},notifR:false,notifT:false,by:AUTH.user?AUTH.name():'',editedAt:Date.now()}));n++;});
+    selected=ymd(addDays(fromYmd(selected),7));cur=new Date(fromYmd(selected).getFullYear(),fromYmd(selected).getMonth(),1);persist();renderAll();toast(n+' post'+(n===1?' copiado':'s copiados'),n<src.length?(src.length-n)+' já existiam':'Semana seguinte aberta',null,2400);});};
 function weekStartOf(s){const d=fromYmd(s);return addDays(d,-d.getDay());}
 function renderWeek(){
   const ws=weekStartOf(selected);const days=[...Array(7)].map((_,i)=>ymd(addDays(ws,i)));const we=addDays(ws,6);const tk=ymd(today);
   const mn=d=>MONTHS[d.getMonth()].slice(0,3).toLowerCase();
   $('#monthTitle').innerHTML=`${ws.getDate()}–${we.getDate()} ${ws.getMonth()===we.getMonth()?mn(we):mn(ws)+'/'+mn(we)}<small>semana · ${we.getFullYear()}</small>`;
   const bl=cfg.filter==='all'?brands:brands.filter(b=>b.id===cfg.filter);
-  let h='<table><tr><th></th>'+days.map(k=>{const d=fromYmd(k);return `<th class="${k===tk?'today':''}">${DOWS[d.getDay()].slice(0,3)}<b>${d.getDate()}</b></th>`;}).join('')+'</tr>';
+  let h='<table><tr><th></th>'+days.map(k=>{const d=fromYmd(k);return `<th class="${k===tk?'today':''}" title="${esc(datesFor(k).map(x=>x.name).join(' · '))}">${DOWS[d.getDay()].slice(0,3)}${datesFor(k).length?'<i class="dt"></i>':''}<b>${d.getDate()}</b></th>`;}).join('')+'</tr>';
   bl.forEach(b=>{const wkp=posts.filter(p=>p.brandId===b.id&&p.date>=days[0]&&p.date<=days[6]);const g=b.goal||0;
     h+=`<tr><td class="lbl" style="--c:${b.color}"><i></i><b>${esc(b.name)}</b><small>${wkp.length}/${g} ${wkp.length>=g&&g?'✅':''}</small></td>`;
     days.forEach(k=>{const dp=wkp.filter(p=>p.date===k).sort(sortPosts);
@@ -1709,6 +1829,7 @@ function renderWeek(){
   const box=$('#weekDays');box.innerHTML='';
   days.forEach(k=>{const dp=posts.filter(p=>p.date===k&&visible(p)).sort(sortPosts);const d=fromYmd(k);const wrap=document.createElement('div');wrap.className='wkd';const hd=document.createElement('h3');hd.id='wd-'+k;
     hd.innerHTML=`<span>${DOWS[d.getDay()]}, ${d.getDate()}${k===tk?' · hoje':''}</span><span>${dp.length?dp.length+(dp.length>1?' posts':' post'):'livre'}</span>`;wrap.appendChild(hd);
+    if(datesFor(k).length){const dn=document.createElement('div');dn.className='dnames';dn.textContent='✦ '+datesFor(k).map(x=>x.name).join(' · ');wrap.appendChild(dn);}
     if(!dp.length){const e=document.createElement('button');e.className='btn ghost';e.style.marginTop='0';e.textContent='+ Planejar post';e.onclick=()=>openSheet(null,{date:k});wrap.appendChild(e);}
     dp.forEach(p=>wrap.appendChild(postCard(p,false,true)));box.appendChild(wrap);});
 }
@@ -1745,6 +1866,7 @@ function renderPlan(){
     <div class="hint">Soma: <b>${sumPct}%</b>${sumPct&&sumPct!==100?' — ajuste para fechar 100%':''}. Todo post precisa pertencer a um pilar; o relatório compara o planejado com o realizado.</div>
     <h4>3 · Calendário de ${monthLabel(planYm)}</h4>
     <label class="field">Datas e campanhas do mês</label><textarea class="input" id="planCamp" placeholder="Feriados, datas comemorativas do nicho, lançamentos, promoções…">${esc(mp.campaigns)}</textarea>
+    <button class="btn ghost" id="planDates" style="margin-top:8px">Puxar datas comemorativas do mês</button>
     ${mp.weeks.slice(0,nW).map((w,i)=>`<label class="field">Foco da semana ${i+1}</label><input class="input" data-w="${i}" value="${esc(w)}" placeholder="Ex.: lançamento, bastidores, prova social…">`).join('')}
     <div class="hint">Deixe 1 ou 2 espaços livres no mês para pautas quentes e imprevistos.</div>
     <h4>4 · Cronograma semanal (modelo base)</h4>
@@ -1771,6 +1893,8 @@ function renderPlan(){
   body.querySelector('#pillAdd').onclick=()=>{savePillars();b.pillars.push('Novo pilar');persist();renderPlan();};
   body.querySelector('#pillDefault').onclick=()=>confirmBox('Substituir os pilares pelo modelo padrão (Educativo 40%, Autoridade 20%, Prova social 15%, Institucional 10%, Conversão 15%)?',()=>{b.pillars=DEFAULT_PILLARS.map(x=>x.name);b.pillarPct=Object.fromEntries(DEFAULT_PILLARS.map(x=>[x.name,x.pct]));persist();renderPlan();});
   body.querySelector('#planCamp').onchange=e=>{mp.campaigns=e.target.value;persist();};
+  body.querySelector('#planDates').onclick=()=>{const lines=[];for(let d=new Date(mo);d.getMonth()===mo.getMonth();d=addDays(d,1)){const k=ymd(d);datesFor(k).forEach(dt=>lines.push(fmtShort(k)+' · '+dt.name+(dateMatch(dt).some(x=>x.id===b.id)?' ★':'')));}
+    if(!lines.length){toast('Sem datas neste mês','',null,1500);return;}const cur0=mp.campaigns.trim();const add=lines.filter(l=>!cur0.includes(l.split(' · ')[1]));mp.campaigns=(cur0?cur0+'\n':'')+add.join('\n');persist();renderPlan();toast(add.length+' datas adicionadas','★ = combina com o nicho do cliente',b.color,2400);};
   body.querySelectorAll('input[data-w]').forEach(i=>i.onchange=()=>{mp.weeks[Number(i.dataset.w)]=i.value;persist();});
   const saveTpl=()=>{b.template=[...body.querySelectorAll('#tplRows .trow')].map(r=>({dow:Number(r.querySelector('[data-k=dow]').value),time:r.querySelector('[data-k=time]').value||'12:00',type:r.querySelector('[data-k=type]').value,pillar:r.querySelector('[data-k=pillar]').value,objective:r.querySelector('[data-k=objective]').value}));persist();};
   body.querySelectorAll('#tplRows select,#tplRows input').forEach(i=>i.onchange=saveTpl);
@@ -2094,7 +2218,7 @@ const SYNC={
   strip(o){const c=JSON.parse(JSON.stringify(o));['notifR','notifT','notifP','notifA'].forEach(k=>delete c[k]);return c;},
   cmp(o){const c=this.strip(o);delete c.updatedAt;return stable(c);},
   norm(col,val,id){const o=Object.assign({},val,{id});if(col==='leads')return normLead(o);if(col==='posts'){if(!Array.isArray(o.photos))o.photos=o.photos?Object.values(o.photos):[];if(!Array.isArray(o.check))o.check=CHECKLIST.map((_,i)=>!!(o.check&&o.check[i]));return normPost(o);}
-    if(!Array.isArray(o.pillars))o.pillars=o.pillars?Object.values(o.pillars):[];if(!Array.isArray(o.ideas))o.ideas=o.ideas?Object.values(o.ideas):[];if(o.template&&!Array.isArray(o.template))o.template=Object.values(o.template);if(o.months)Object.values(o.months).forEach(m=>{if(m&&m.weeks&&!Array.isArray(m.weeks))m.weeks=Object.values(m.weeks);});if(o.radar&&o.radar.ideas&&!Array.isArray(o.radar.ideas))o.radar.ideas=Object.values(o.radar.ideas);if(o.radar&&o.radar.trends&&!Array.isArray(o.radar.trends))o.radar.trends=Object.values(o.radar.trends);return normBrand(o);},
+    if(!Array.isArray(o.pillars))o.pillars=o.pillars?Object.values(o.pillars):[];if(o.captions&&!Array.isArray(o.captions))o.captions=Object.values(o.captions);if(!Array.isArray(o.ideas))o.ideas=o.ideas?Object.values(o.ideas):[];if(o.template&&!Array.isArray(o.template))o.template=Object.values(o.template);if(o.months)Object.values(o.months).forEach(m=>{if(m&&m.weeks&&!Array.isArray(m.weeks))m.weeks=Object.values(m.weeks);});if(o.radar&&o.radar.ideas&&!Array.isArray(o.radar.ideas))o.radar.ideas=Object.values(o.radar.ideas);if(o.radar&&o.radar.trends&&!Array.isArray(o.radar.trends))o.radar.trends=Object.values(o.radar.trends);return normBrand(o);},
   // ---- boot / sdk
   boot(){this.handleJoin();window.addEventListener('online',()=>{if(this.cfg&&!this.on&&AUTH.user)this.start();});},
   loadSdk(){if(window.firebase&&firebase.database)return Promise.resolve();const v='10.14.1';return ['app','auth','database'].reduce((p,n)=>p.then(()=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=`https://www.gstatic.com/firebasejs/${v}/firebase-${n}-compat.js`;s.onload=res;s.onerror=()=>rej(new Error('Sem internet para carregar a sincronização'));document.head.appendChild(s);})),Promise.resolve());},
